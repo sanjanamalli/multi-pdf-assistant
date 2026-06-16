@@ -35,10 +35,6 @@ Query pipeline:
 - MMR balances relevance AND diversity. `lambda_mult=0.5` means 50% relevance, 50% diversity.
 - `fetch_k=20`: casts a wide net first (top 20 by similarity), then MMR re-ranks to select the best 5.
 
-### Hallucination prevention
-- The system prompt explicitly says: _"Use ONLY the provided context. If not found, say so."_
-- `temperature=0` ensures deterministic, factual outputs with no random creativity.
-
 ### Persistent ChromaDB
 - Chunks are embedded once and saved to disk (`./chroma_db/`).
 - Subsequent sessions load the existing store — no re-embedding, no extra API cost.
@@ -57,23 +53,3 @@ cp .env.example .env
 # 3. Run the app
 streamlit run app.py
 ```
-
-## Project Structure
-
-```
-multi_pdf_assistant/
-├── app.py            ← Streamlit UI (file upload, chat interface, source display)
-├── ingestion.py      ← PDF loading, chunking, embedding, ChromaDB storage
-├── retrieval.py      ← MMR retriever, QA chain, citation extraction
-├── requirements.txt
-├── .env.example
-└── chroma_db/        ← Auto-created: persisted vector embeddings
-```
-
-## Possible Enhancements (for resume / interviews)
-
-- Swap ChromaDB for **Pinecone** for production-scale deployment
-- Add **conversation memory** with `ConversationBufferMemory` for follow-up questions
-- Use **HuggingFace embeddings** (`sentence-transformers/all-MiniLM-L6-v2`) to eliminate OpenAI embedding cost
-- Add a **re-ranker** (Cohere Rerank API) between MMR retrieval and the LLM for even better precision
-- Export answers + citations as a **PDF report** using `reportlab`
